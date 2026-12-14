@@ -230,6 +230,12 @@
             box-shadow: 0 6px 20px rgba(0,0,0,0.4);
         }
         .media-slide img.img-loaded { opacity: 1; }
+        .media-empty {
+            color: #b0b6c2;
+            font-size: 0.95rem;
+            padding: 40px 20px;
+            text-align: center;
+        }
         .custom-video-player {
             position: relative;
             max-width: 100%;
@@ -322,7 +328,14 @@
             align-items: center;
             gap: 6px;
         }
-        .view-description { color: #e0e0e0; font-size: 1.05rem; margin-bottom: 20px; line-height: 1.6; word-wrap: break-word; }
+        .view-description {
+            color: #e0e0e0;
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            white-space: pre-line;
+        }
         .mention-link { color: #4da3ff; text-decoration: none; font-weight: bold; transition: color 0.2s ease; }
         .mention-link:hover { color: var(--color-naranja-claro); text-decoration: underline; }
         .tag-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
@@ -503,14 +516,44 @@
     <script>
         function volverAlInicio() { window.location.href = '../index.html'; }
         let mentionLinks = {};
-        const sampleItem = {
+
+        function sanitizeText(value) {
+            if (value === null || value === undefined) return "";
+            return String(value)
+                .replace(/\r\n|\r/g, "\n")
+                .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+        }
+
+        function toArray(value) {
+            if (Array.isArray(value)) return value;
+            if (value === null || value === undefined || value === "") return [];
+            return [value];
+        }
+
+        function normalizeItem(rawItem) {
+            const src = rawItem && typeof rawItem === "object" ? rawItem : {};
+            const fileURL = toArray(src.fileURL)
+                .map(u => sanitizeText(u).trim())
+                .filter(Boolean);
+            const description = toArray(src.description).map(d => sanitizeText(d));
+            const timestamp = toArray(src.timestamp)
+                .map(t => sanitizeText(t).trim())
+                .filter(Boolean);
+            const tags = toArray(src.tags)
+                .map(tag => sanitizeText(tag).trim())
+                .filter(Boolean);
+
+            return { fileURL, description, timestamp, tags };
+        }
+
+        const sampleItem = normalizeItem({
             fileURL: [
                 "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
                 "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=1200&q=80",
                 "https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1200&q=80"
             ],
             description: [
-                "Diseño conceptual final de Meli. Mencionando a @Bikot en la ilustración inicial del personaje.",
+                "Diseño conceptual final de Meli.\nMencionando a @Bikot en la ilustración inicial del personaje.",
                 "Variación de pose y estudio de expresiones faciales para la paleta secundaria.",
                 "Boceto rápido preparado en colaboración con @Kitshifus."
             ],
@@ -520,32 +563,41 @@
                 "2026-03-12T14:32:00Z"
             ],
             tags: ["$Meli", "%digital", "OC_", "ilustration"]
-        };
+        });
+
         let lightboxMediaList = [];
         let lightboxIndex = 0;
+
         function formatTimestamp(isoString) {
             if (!isoString) return "";
             const date = new Date(isoString);
+            if (Number.isNaN(date.getTime())) return sanitizeText(isoString);
             const d = date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
             const t = date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: true });
             return `${d} • ${t}`;
         }
+
         function parseMentions(text) {
-            if (!text) return "";
-            return text.replace(/@[a-zA-Z0-9_]+/g, (match) => {
+            const safeText = sanitizeText(text);
+            if (!safeText) return "";
+            return safeText.replace(/@[a-zA-Z0-9_]+/g, (match) => {
                 const searchKey = match.toLowerCase();
                 const key = Object.keys(mentionLinks).find(k => k.toLowerCase() === searchKey);
-                const link = key ? mentionLinks[key] : "#";
-                return `<a href="${link}" target="_blank" class="mention-link">${match}</a>`;
+                const rawLink = key ? sanitizeText(mentionLinks[key]).trim() : "#";
+                const link = /^(https?:\/\/|\/|\.\/|\.\.\/|#)/i.test(rawLink) ? rawLink : "#";
+                return `<a href="${link}" target="_blank" rel="noopener noreferrer" class="mention-link">${match}</a>`;
             });
         }
+
         function crearTag(texto, contenedor) {
+            const rawTag = sanitizeText(texto).trim();
+            if (!rawTag) return;
             const span = document.createElement('span');
-            const cleanTag = texto.replace(/[%_$]/g, '');
+            const cleanTag = rawTag.replace(/[%_$]/g, '');
             let claseFinal;
-            if (texto === '+18' || texto.startsWith('%')) claseFinal = 'tag-artist';
-            else if (texto.startsWith('$')) claseFinal = 'tag-blue';
-            else if (texto.endsWith('_')) claseFinal = 'tag-colab';
+            if (rawTag === '+18' || rawTag.startsWith('%')) claseFinal = 'tag-artist';
+            else if (rawTag.startsWith('$')) claseFinal = 'tag-blue';
+            else if (rawTag.endsWith('_')) claseFinal = 'tag-colab';
             else claseFinal = 'tag-oc';
 
             span.className = `tag-item ${claseFinal}`;
@@ -556,6 +608,7 @@
             };
             contenedor.appendChild(span);
         }
+
         function buildCustomVideoPlayer(url) {
             const player = document.createElement('div');
             player.className = 'custom-video-player';
@@ -610,6 +663,7 @@
             player.appendChild(controls);
 
             const formatSecs = (s) => {
+                if (!Number.isFinite(s) || s < 0) return "0:00";
                 const mins = Math.floor(s / 60);
                 const secs = Math.floor(s % 60);
                 return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
@@ -617,7 +671,7 @@
             playBtn.onclick = (e) => {
                 e.stopPropagation();
                 if (video.paused) {
-                    video.play();
+                    video.play().catch(() => {});
                     playBtn.innerHTML = '<i class="fas fa-pause"></i>';
                 } else {
                     video.pause();
@@ -632,13 +686,13 @@
             fsBtn.onclick = (e) => {
                 e.stopPropagation();
                 if (!document.fullscreenElement) {
-                    player.requestFullscreen();
+                    player.requestFullscreen?.().catch(() => {});
                 } else {
-                    document.exitFullscreen();
+                    document.exitFullscreen?.().catch(() => {});
                 }
             };
             video.ontimeupdate = () => {
-                if (video.duration) {
+                if (video.duration > 0) {
                     const pct = (video.currentTime / video.duration) * 100;
                     progressBar.style.width = `${pct}%`;
                     timeDisplay.innerText = `${formatSecs(video.currentTime)} / ${formatSecs(video.duration)}`;
@@ -646,14 +700,18 @@
             };
             progressContainer.onclick = (e) => {
                 e.stopPropagation();
+                if (!video.duration) return;
                 const rect = progressContainer.getBoundingClientRect();
-                const pos = (e.clientX - rect.left) / rect.width;
+                if (!rect.width) return;
+                const pos = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
                 video.currentTime = pos * video.duration;
             };
 
             return player;
         }
-        function updateMediaDisplay(item, targetIdx = 0) {
+
+        function updateMediaDisplay(rawItem, targetIdx = 0) {
+            const item = normalizeItem(rawItem);
             const mediaSlider = document.getElementById('mediaSlider');
             const dotsContainer = document.getElementById('carouselDots');
             const tagsContainer = document.getElementById('viewTags');
@@ -662,60 +720,71 @@
 
             mediaSlider.innerHTML = '';
             dotsContainer.innerHTML = '';
-            
+
             const mediaList = item.fileURL;
             const descList = item.description;
             const timeList = item.timestamp;
-            const imageURLs = mediaList.filter(u => !u.match(/\.(mp4|webm|mov)$/i));
+            const safeIdx = mediaList.length > 0
+                ? Math.min(Math.max(0, Number(targetIdx) || 0), mediaList.length - 1)
+                : 0;
+            const imageURLs = mediaList.filter(u => !u.match(/\.(mp4|webm|mov)(\?.*)?$/i));
 
-            mediaList.forEach((url, idx) => {
-                const slide = document.createElement('div');
-                slide.className = 'media-slide';
+            if (mediaList.length === 0) {
+                const emptyBox = document.createElement('div');
+                emptyBox.className = 'media-empty';
+                emptyBox.innerText = 'No hay archivos multimedia disponibles en esta publicación.';
+                mediaSlider.appendChild(emptyBox);
+            } else {
+                mediaList.forEach((url, idx) => {
+                    const slide = document.createElement('div');
+                    slide.className = 'media-slide';
 
-                const isVideo = url.match(/\.(mp4|webm|mov)$/i);
-                if (isVideo) {
-                    const player = buildCustomVideoPlayer(url);
-                    slide.appendChild(player);
-                } else {
-                    const img = document.createElement('img');
-                    img.src = url;
-                    const personTag = item.tags ? item.tags.find(t => t.startsWith('$')) : null;
-                    const name = personTag ? personTag.replace('$', '') : 'Personaje';
-                    img.alt = `${name} - Dibujo por Bikot: ${descList[idx] || ''}`;
-                    
-                    img.onload = () => img.classList.add('img-loaded');
-                    if (img.complete) img.classList.add('img-loaded');
+                    const isVideo = /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
+                    if (isVideo) {
+                        const player = buildCustomVideoPlayer(url);
+                        slide.appendChild(player);
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = url;
+                        const personTag = item.tags.find(t => t.startsWith('$'));
+                        const name = personTag ? personTag.replace('$', '') : 'Personaje';
+                        img.alt = `${name} - Dibujo por Bikot: ${descList[idx] || descList[0] || ''}`;
 
-                    img.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const imgIdx = imageURLs.indexOf(url);
-                        openLightbox(imageURLs, imgIdx >= 0 ? imgIdx : 0);
-                    });
-                    slide.appendChild(img);
-                }
-                
-                mediaSlider.appendChild(slide);
+                        img.onload = () => img.classList.add('img-loaded');
+                        img.onerror = () => img.classList.add('img-loaded');
+                        if (img.complete) img.classList.add('img-loaded');
 
-                if (mediaList.length > 1) {
-                    const dot = document.createElement('div');
-                    dot.className = `dot ${idx === targetIdx ? 'active' : ''}`;
-                    dot.addEventListener('click', () => { 
-                        mediaSlider.scrollTo({ 
-                            left: mediaSlider.offsetWidth * idx, 
-                            behavior: 'smooth' 
-                        }); 
-                    });
-                    dotsContainer.appendChild(dot);
-                }
-            });
+                        img.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const imgIdx = imageURLs.indexOf(url);
+                            openLightbox(imageURLs, imgIdx >= 0 ? imgIdx : 0);
+                        });
+                        slide.appendChild(img);
+                    }
+
+                    mediaSlider.appendChild(slide);
+
+                    if (mediaList.length > 1) {
+                        const dot = document.createElement('div');
+                        dot.className = `dot ${idx === safeIdx ? 'active' : ''}`;
+                        dot.addEventListener('click', () => { 
+                            mediaSlider.scrollTo({ 
+                                left: mediaSlider.offsetWidth * idx, 
+                                behavior: 'smooth' 
+                            }); 
+                        });
+                        dotsContainer.appendChild(dot);
+                    }
+                });
+            }
 
             const updateUIForIndex = (index) => {
-                const currentDesc = descList[index] || descList[0] || "";
-                const currentTime = timeList[index] || timeList[0] || "";
+                const currentDesc = descList[index] ?? descList[0] ?? "";
+                const currentTime = timeList[index] ?? timeList[0] ?? "";
 
                 if (descText) {
                     descText.innerHTML = parseMentions(currentDesc);
-                    descText.style.display = currentDesc ? 'block' : 'none';
+                    descText.style.display = currentDesc.trim() ? 'block' : 'none';
                 }
                 if (timeDisplay) {
                     timeDisplay.innerText = formatTimestamp(currentTime);
@@ -724,28 +793,30 @@
 
             setTimeout(() => {
                 const slideWidth = mediaSlider.offsetWidth;
-                if (slideWidth > 0) mediaSlider.scrollLeft = slideWidth * targetIdx;
-                updateUIForIndex(targetIdx);
+                if (slideWidth > 0) mediaSlider.scrollLeft = slideWidth * safeIdx;
+                updateUIForIndex(safeIdx);
             }, 50);
 
             mediaSlider.onscroll = () => {
                 const width = mediaSlider.offsetWidth;
-                if (width === 0) return;
-                const index = Math.round(mediaSlider.scrollLeft / width);
+                if (width <= 0) return;
+                const index = Math.min(
+                    Math.max(0, Math.round(mediaSlider.scrollLeft / width)),
+                    Math.max(0, mediaList.length - 1)
+                );
                 const dots = dotsContainer.querySelectorAll('.dot');
                 dots.forEach((d, i) => d.classList.toggle('active', i === index));
                 updateUIForIndex(index);
             };
 
             tagsContainer.innerHTML = '';
-            if (item.tags) {
-                item.tags.forEach(tag => crearTag(tag, tagsContainer));
-            }
+            item.tags.forEach(tag => crearTag(tag, tagsContainer));
         }
+
         function openLightbox(mediaList, startIndex) {
-            lightboxMediaList = mediaList.filter(u => !u.match(/\.(mp4|webm|mov)$/i));
-            lightboxIndex = Math.min(startIndex, lightboxMediaList.length - 1);
+            lightboxMediaList = toArray(mediaList).filter(u => !/\.(mp4|webm|mov)(\?.*)?$/i.test(u));
             if (lightboxMediaList.length === 0) return;
+            lightboxIndex = Math.min(Math.max(0, Number(startIndex) || 0), lightboxMediaList.length - 1);
 
             setLightboxImage(lightboxIndex);
             
@@ -757,9 +828,10 @@
             document.getElementById('lightboxPrev').style.display = showArrows ? 'flex' : 'none';
             document.getElementById('lightboxNext').style.display = showArrows ? 'flex' : 'none';
         }
+
         function setLightboxImage(idx) {
             const img = document.getElementById('lightboxImg');
-            if (!img) return;
+            if (!img || !lightboxMediaList[idx]) return;
             img.style.opacity = '0';
             img.style.transform = 'scale(0.93)';
             img.src = lightboxMediaList[idx];
@@ -769,30 +841,41 @@
                 img.style.transform = 'scale(1)';
             };
         }
+
         function lightboxNav(direction) {
+            if (lightboxMediaList.length === 0) return;
             lightboxIndex = (lightboxIndex + direction + lightboxMediaList.length) % lightboxMediaList.length;
             setLightboxImage(lightboxIndex);
         }
+
         function closeLightbox() {
             const overlay = document.getElementById('lightboxOverlay');
             if (!overlay) return;
             overlay.classList.remove('active');
             document.body.classList.remove('no-scroll');
         }
+
         async function shareCurrentMedia() {
             const url = window.location.href;
             const mediaSlider = document.getElementById('mediaSlider');
-            const width = mediaSlider.offsetWidth;
-            const index = Math.round(mediaSlider.scrollLeft / width);
-            const activeSlide = mediaSlider.querySelectorAll('.media-slide')[index];
+            const width = mediaSlider ? mediaSlider.offsetWidth : 0;
+            const slides = mediaSlider ? mediaSlider.querySelectorAll('.media-slide') : [];
+            const index = width > 0 && slides.length > 0
+                ? Math.min(Math.max(0, Math.round(mediaSlider.scrollLeft / width)), slides.length - 1)
+                : 0;
+            const activeSlide = slides[index];
             const activeMedia = activeSlide ? activeSlide.querySelector('img, video') : null;
 
             const toast = document.getElementById('shareToast');
             const toastImg = document.getElementById('toastImg');
 
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(url);
-            } else {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(url);
+                } else {
+                    throw new Error('Clipboard API unavailable');
+                }
+            } catch (_) {
                 const el = document.createElement('textarea');
                 el.value = url;
                 document.body.appendChild(el);
@@ -804,18 +887,24 @@
             if (toastImg && activeMedia && activeMedia.tagName === 'IMG') {
                 toastImg.src = activeMedia.src;
                 toastImg.style.display = 'block';
-            } else {
+            } else if (toastImg) {
                 toastImg.style.display = 'none';
             }
 
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
+            if (toast) {
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
         }
+
         document.addEventListener('DOMContentLoaded', () => {
             fetch('../arroba.json')
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                })
                 .then(data => {
-                    mentionLinks = data;
+                    if (data && typeof data === 'object') mentionLinks = data;
                     updateMediaDisplay(sampleItem);
                 })
                 .catch(err => {
