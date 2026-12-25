@@ -3,15 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vista de Publicación</title>
+    <title>Publicación 30 - Bikot</title>
+    <meta name="theme-color" content="#EA7900">
     <meta name="description" content="Bienvenido a la galería oficial de Bikot. Explora mis diseños de personajes originales (OCs), ilustraciones digitales y fanarts">
-    <meta property="og:title" content="Galería de Personajes de Bikot">
+    <meta property="og:title" content="Publicación 30 - Bikot">
     <meta property="og:description" content="Explora el universo de personajes, dibujos originales y fanarts de Bikot.">
-    <meta property="og:image" content="https://oc.Bikotworl.com/assets/OC.png">
-    <meta property="og:url" content="https://oc.Bikotworl.com/">
+    <meta property="og:image" content="https://oc.bikotworl.com/gallery/Ambar/%C3%81mbar%20x%20Venom.png">
+    <meta property="og:url" content="https://oc.bikotworl.com/posts/publicacion_30.html">
     <meta property="og:type" content="website">
-    <link rel="icon" type="image/png" href="../assets/OC.png">
-    <link rel="apple-touch-icon" href="../assets/OC.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../assets/OC-192.png">
+    <link rel="apple-touch-icon" href="../assets/OC-192.png">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://bikotworl.com" crossorigin>
+    <link rel="preload" href="https://bikotworl.com/fonts/Bikot.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
@@ -39,6 +43,7 @@
             --halftone-size: 8px;
             --grad-start: -10%;
             --grad-end: 85%;
+            --header-h: 60px;
         }
         @font-face {
             font-family: 'Bikot';
@@ -77,6 +82,9 @@
             -webkit-tap-highlight-color: transparent;
         }
         body.no-scroll { overflow: hidden; }
+        input, textarea { user-select: text; -webkit-user-select: text; }
+        :focus-visible { outline: 2px solid var(--color-naranja-claro); outline-offset: 2px; }
+        a.header-home { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
         img {
             -webkit-user-drag: none;
             user-drag: none;
@@ -93,7 +101,7 @@
             padding: 0 20px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.4);
             position: fixed;
-            top: 0; 
+            top: 0;
             left: 0;
             z-index: 4000;
         }
@@ -114,6 +122,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            min-width: 1em;
+            min-height: 1em;
         }
         .header-icon:hover { transform: scale(1.1); }
         .header-icon:active { transform: scale(0.95); }
@@ -137,7 +147,7 @@
             top: 0; left: 0; bottom: 0;
             z-index: -1;
             width: 100%;
-            background-image: 
+            background-image:
                 radial-gradient(circle at center, #ffffff 0%, #000000 65%),
                 radial-gradient(circle at center, #ffffff 0%, #000000 65%),
                 linear-gradient(90deg, #ffffff var(--grad-start), #000000 var(--grad-end));
@@ -148,11 +158,11 @@
             mix-blend-mode: multiply;
         }
         .main-content {
-            padding: 110px 20px 40px;
+            padding: 84px 16px 40px;
             width: 100%;
             max-width: 1200px;
             margin: 0 auto;
-            min-height: calc(100vh - 110px);
+            min-height: calc(100vh - 84px);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -213,8 +223,19 @@
             align-items: center;
             height: auto;
             background: transparent;
-            min-height: 300px;
+            min-height: min(60vh, 420px);
+            position: relative;
         }
+        .media-slide.is-loading::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent) 0 0 / 200% 100%, #363a45;
+            animation: skeleton-sweep 1.5s infinite linear;
+        }
+        @keyframes skeleton-sweep { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .media-slide.is-loaded { min-height: 0; }
         .media-slide img {
             pointer-events: auto;
             cursor: zoom-in;
@@ -222,9 +243,11 @@
             height: auto;
             max-width: 100%;
             max-height: 75vh;
+            max-height: 75dvh;
             object-fit: contain;
             display: block;
             border-radius: 8px;
+            position: relative;
             opacity: 0;
             transition: opacity 0.4s ease;
             box-shadow: 0 6px 20px rgba(0,0,0,0.4);
@@ -322,7 +345,7 @@
             align-items: center;
             gap: 6px;
         }
-        .view-description { color: #e0e0e0; font-size: 1.05rem; margin-bottom: 20px; line-height: 1.6; word-wrap: break-word; }
+        .view-description { color: #e0e0e0; font-size: 1.05rem; margin-bottom: 20px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
         .mention-link { color: #4da3ff; text-decoration: none; font-weight: bold; transition: color 0.2s ease; }
         .mention-link:hover { color: var(--color-naranja-claro); text-decoration: underline; }
         .tag-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
@@ -452,6 +475,16 @@
         .lightbox-arrow:hover { background: rgba(234,121,0,0.7); transform: translateY(-50%) scale(1.12); }
         .lightbox-arrow.prev { left: 20px; }
         .lightbox-arrow.next { right: 20px; }
+        @media (min-width: 480px) { .main-content { padding: 100px 20px 40px; } }
+        @media (max-width: 480px) {
+            .header-bar { padding: 0 12px; }
+            .header-icon { font-size: 56px; }
+            .app-title { font-size: 1.9em; }
+            .view-info { padding: 18px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        }
         @media (min-width: 900px) {
             .view-container { flex-direction: row; align-items: flex-start; }
             .view-media { flex: 2; max-width: 68%; }
@@ -464,15 +497,17 @@
     <header class="header-bar">
         <div class="header-content">
             <div class="header-left">
-                <i class="icon-bikot header-icon" onclick="volverAlInicio()" title="Volver al inicio"></i>
-                <span class="app-title">Bikot</span>
+                <a class="header-home" href="../index.html" title="Volver al inicio" aria-label="Bikot - volver al inicio">
+                    <i class="icon-bikot header-icon" aria-hidden="true"></i>
+                    <span class="app-title">Bikot</span>
+                </a>
             </div>
         </div>
     </header>
     <main id="view-screen" class="main-content">
         <div class="view-container">
             <div class="view-media">
-                <button class="btn-volver-custom" onclick="volverAlInicio()">
+                <button type="button" class="btn-volver-custom" onclick="volverAlInicio()">
                     <i class="fas fa-arrow-left"></i> Volver
                 </button>
                 <div id="mediaSlider" class="carousel-container"></div>
@@ -491,10 +526,10 @@
         </div>
     </main>
     <div id="shareToast" class="share-toast">
-        <img id="toastImg" src="" alt="Vista previa" oncontextmenu="return false;">
-        <div class="toast-text"><strong>¡Enlace copiado al portapapeles!</strong></div>
+        <img id="toastImg" src="" alt="" width="42" height="42" oncontextmenu="return false;">
+        <div class="toast-text" role="status"><strong>¡Enlace copiado al portapapeles!</strong></div>
     </div>
-    <div id="lightboxOverlay">
+    <div id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="Vista ampliada">
         <button class="close-lightbox" id="lightboxClose" aria-label="Cerrar">&times;</button>
         <button class="lightbox-arrow prev" id="lightboxPrev" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button>
         <img id="lightboxImg" src="" alt="Vista ampliada" draggable="false">
@@ -520,6 +555,10 @@
 };
         let lightboxMediaList = [];
         let lightboxIndex = 0;
+        function toArray(v) { return Array.isArray(v) ? v : (v === undefined || v === null ? [] : [v]); }
+        function escapeHTML(t) {
+            return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
         function formatTimestamp(isoString) {
             if (!isoString) return "";
             const date = new Date(isoString);
@@ -529,11 +568,12 @@
         }
         function parseMentions(text) {
             if (!text) return "";
-            return text.replace(/@[a-zA-Z0-9_]+/g, (match) => {
+            return escapeHTML(text).replace(/@[a-zA-Z0-9_]+/g, (match) => {
                 const searchKey = match.toLowerCase();
                 const key = Object.keys(mentionLinks).find(k => k.toLowerCase() === searchKey);
-                const link = key ? mentionLinks[key] : "#";
-                return `<a href="${link}" target="_blank" class="mention-link">${match}</a>`;
+                const link = key ? mentionLinks[key] : null;
+                if (!link) return match;
+                return `<a href="${escapeHTML(link)}" target="_blank" rel="noopener" class="mention-link">${match}</a>`;
             });
         }
         function crearTag(texto, contenedor) {
@@ -547,8 +587,8 @@
 
             span.className = `tag-item ${claseFinal}`;
             span.innerText = cleanTag;
-            span.onclick = (e) => { 
-                e.stopPropagation(); 
+            span.onclick = (e) => {
+                e.stopPropagation();
                 window.location.href = `../index.html?search=${encodeURIComponent(cleanTag.toLowerCase())}`;
             };
             contenedor.appendChild(span);
@@ -558,6 +598,9 @@
             player.className = 'custom-video-player';
             const video = document.createElement('video');
             video.src = url;
+            video.preload = 'auto';
+            video.autoplay = true;
+            video.muted = true;
             video.loop = true;
             video.playsInline = true;
 
@@ -577,11 +620,11 @@
 
             const playBtn = document.createElement('button');
             playBtn.className = 'video-btn';
-            playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            playBtn.innerHTML = '<i class="fas fa-pause"></i>';
 
             const muteBtn = document.createElement('button');
             muteBtn.className = 'video-btn';
-            muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+            muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
 
             const timeDisplay = document.createElement('span');
             timeDisplay.className = 'video-time';
@@ -611,15 +654,18 @@
                 const secs = Math.floor(s % 60);
                 return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
             };
+
+            video.onplay = () => { playBtn.innerHTML = '<i class="fas fa-pause"></i>'; };
+            video.onpause = () => { playBtn.innerHTML = '<i class="fas fa-play"></i>'; };
+
+            video.play().catch(() => {
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+
             playBtn.onclick = (e) => {
                 e.stopPropagation();
-                if (video.paused) {
-                    video.play();
-                    playBtn.innerHTML = '<i class="fas fa-pause"></i>';
-                } else {
-                    video.pause();
-                    playBtn.innerHTML = '<i class="fas fa-play"></i>';
-                }
+                if (video.paused) video.play();
+                else video.pause();
             };
             muteBtn.onclick = (e) => {
                 e.stopPropagation();
@@ -659,10 +705,11 @@
 
             mediaSlider.innerHTML = '';
             dotsContainer.innerHTML = '';
-            
-            const mediaList = item.fileURL;
-            const descList = item.description;
-            const timeList = item.timestamp;
+
+            const mediaList = toArray(item.fileURL);
+            const descList = toArray(item.description);
+            const timeList = toArray(item.timestamp);
+            const tagList = toArray(item.tags);
             const imageURLs = mediaList.filter(u => !u.match(/\.(mp4|webm|mov)$/i));
 
             mediaList.forEach((url, idx) => {
@@ -675,13 +722,19 @@
                     slide.appendChild(player);
                 } else {
                     const img = document.createElement('img');
+                    slide.classList.add('is-loading');
+                    img.decoding = 'async';
+                    img.loading = idx === 0 ? 'eager' : 'lazy';
+                    if (idx === 0) img.fetchPriority = 'high';
                     img.src = url;
-                    const personTag = item.tags ? item.tags.find(t => t.startsWith('$')) : null;
+                    const personTag = tagList.find(t => t.startsWith('$'));
                     const name = personTag ? personTag.replace('$', '') : 'Personaje';
                     img.alt = `${name} - Dibujo por Bikot: ${descList[idx] || ''}`;
-                    
-                    img.onload = () => img.classList.add('img-loaded');
-                    if (img.complete) img.classList.add('img-loaded');
+
+                    const done = () => { img.classList.add('img-loaded'); slide.classList.remove('is-loading'); slide.classList.add('is-loaded'); };
+                    img.onload = done;
+                    img.onerror = () => { slide.classList.remove('is-loading'); img.alt = 'No se pudo cargar la imagen'; img.classList.add('img-loaded'); };
+                    if (img.complete && img.naturalWidth) done();
 
                     img.addEventListener('click', (e) => {
                         e.stopPropagation();
@@ -690,17 +743,17 @@
                     });
                     slide.appendChild(img);
                 }
-                
+
                 mediaSlider.appendChild(slide);
 
                 if (mediaList.length > 1) {
                     const dot = document.createElement('div');
                     dot.className = `dot ${idx === targetIdx ? 'active' : ''}`;
-                    dot.addEventListener('click', () => { 
-                        mediaSlider.scrollTo({ 
-                            left: mediaSlider.offsetWidth * idx, 
-                            behavior: 'smooth' 
-                        }); 
+                    dot.addEventListener('click', () => {
+                        mediaSlider.scrollTo({
+                            left: mediaSlider.offsetWidth * idx,
+                            behavior: 'smooth'
+                        });
                     });
                     dotsContainer.appendChild(dot);
                 }
@@ -717,6 +770,13 @@
                 if (timeDisplay) {
                     timeDisplay.innerText = formatTimestamp(currentTime);
                 }
+
+                mediaSlider.querySelectorAll('.media-slide').forEach((slide, i) => {
+                    const vid = slide.querySelector('video');
+                    if (!vid) return;
+                    if (i === index) vid.play().catch(() => {});
+                    else vid.pause();
+                });
             };
 
             setTimeout(() => {
@@ -735,9 +795,7 @@
             };
 
             tagsContainer.innerHTML = '';
-            if (item.tags) {
-                item.tags.forEach(tag => crearTag(tag, tagsContainer));
-            }
+            tagList.forEach(tag => crearTag(tag, tagsContainer));
         }
         function openLightbox(mediaList, startIndex) {
             lightboxMediaList = mediaList.filter(u => !u.match(/\.(mp4|webm|mov)$/i));
@@ -745,7 +803,7 @@
             if (lightboxMediaList.length === 0) return;
 
             setLightboxImage(lightboxIndex);
-            
+
             const overlay = document.getElementById('lightboxOverlay');
             overlay.classList.add('active');
             document.body.classList.add('no-scroll');
@@ -787,9 +845,11 @@
             const toast = document.getElementById('shareToast');
             const toastImg = document.getElementById('toastImg');
 
+            let copied = false;
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(url);
-            } else {
+                try { await navigator.clipboard.writeText(url); copied = true; } catch (e) {}
+            }
+            if (!copied) {
                 const el = document.createElement('textarea');
                 el.value = url;
                 document.body.appendChild(el);
@@ -799,7 +859,7 @@
             }
 
             if (toastImg && activeMedia && activeMedia.tagName === 'IMG') {
-                toastImg.src = activeMedia.src;
+                toastImg.src = activeMedia.currentSrc || activeMedia.src;
                 toastImg.style.display = 'block';
             } else {
                 toastImg.style.display = 'none';
@@ -809,30 +869,30 @@
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
         document.addEventListener('DOMContentLoaded', () => {
-            fetch('../arroba.json')
-                .then(res => res.json())
+            fetch('../data/config/arroba.json')
+                .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
                 .then(data => {
                     mentionLinks = data;
                     updateMediaDisplay(sampleItem);
                 })
                 .catch(err => {
-                    console.error('Error cargando arroba.json:', err);
+                    console.error('Error cargando data/config/arroba.json:', err);
                     updateMediaDisplay(sampleItem);
                 });
 
             const overlay = document.getElementById('lightboxOverlay');
-            overlay.addEventListener('click', (e) => { 
-                if (e.target === overlay) closeLightbox(); 
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeLightbox();
             });
 
             document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
-            document.getElementById('lightboxPrev').addEventListener('click', (e) => { 
-                e.stopPropagation(); 
-                lightboxNav(-1); 
+            document.getElementById('lightboxPrev').addEventListener('click', (e) => {
+                e.stopPropagation();
+                lightboxNav(-1);
             });
-            document.getElementById('lightboxNext').addEventListener('click', (e) => { 
-                e.stopPropagation(); 
-                lightboxNav(1); 
+            document.getElementById('lightboxNext').addEventListener('click', (e) => {
+                e.stopPropagation();
+                lightboxNav(1);
             });
 
             document.addEventListener('keydown', (e) => {
