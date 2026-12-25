@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Animación Gatosaurio OC - Fix Pro</title>
+<title>Animación de entrada - Bikot</title>
 <style>
   body {
     background-color: #000000;
@@ -11,6 +11,7 @@
     justify-content: center;
     align-items: center;
     height: 100vh;
+    height: 100dvh;
     margin: 0;
     overflow: hidden;
     font-family: 'Arial Black', Gadget, sans-serif;
@@ -32,7 +33,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%); 
-    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.2);
   }
 
   #gato {
@@ -116,8 +117,8 @@
 <body>
 
 <div class="contenedor-principal">
-  <img src="gato.png" id="gato" class="logo-img" alt="Gato">
-  <img src="oc.png" id="logo-oc" class="logo-img" alt="Logo OC">
+  <img src="gato.webp" id="gato" class="logo-img" alt="" width="1024" height="1024" decoding="async" fetchpriority="high">
+  <img src="oc.webp" id="logo-oc" class="logo-img" alt="Logo OC" width="1024" height="1024" decoding="async">
 
   <div class="area-texto">
     <div id="texto-animado" class="texto-base">
