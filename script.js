@@ -16,16 +16,37 @@ let lightboxIndex = 0;
 
 function isMobile() { return window.innerWidth < 900; }
 
+/* localStorage puede lanzar excepción (modo privado, cookies bloqueadas) */
+const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+/* Codifica cada segmento de la ruta (espacios, acentos, # y ? en nombres de archivo) */
+function encodePath(p) { return p.split('/').map(encodeURIComponent).join('/'); }
+
+/* Convierte ../gallery/Meli/x.png -> gallery/Meli/x.png (la home vive en la raíz) */
+function rootPath(p) { return p.replace(/^(\.\.\/)+/, ''); }
+
+/* Miniatura generada por make_thumbs.py: thumbs/Meli/x.png.webp (si no existe, se usa el original) */
+function thumbPath(p) { return 'thumbs/' + rootPath(p).replace(/^gallery\//, '') + '.webp'; }
+
+function escapeHTML(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function closeMenu() {
     if (!sidebar) return;
     sidebar.style.width = "0";
     sidebar.classList.remove('open');
+    const burger = document.querySelector('.menu-icon');
+    if (burger) { burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Abrir menú'); }
     if (menuOverlay) menuOverlay.style.display = "none";
     const drawer = document.getElementById('drawerPersonajes');
     if (drawer) {
         drawer.classList.remove('active');
         const header = drawer.previousElementSibling;
-        if (header) header.classList.remove('active');
+        if (header) { header.classList.remove('active'); header.setAttribute('aria-expanded', 'false'); }
     }
 }
 
@@ -36,6 +57,8 @@ function toggleMenu() {
         sidebar.style.width = "280px";
         sidebar.classList.add('open');
         if (menuOverlay) menuOverlay.style.display = "block";
+        const burger = document.querySelector('.menu-icon');
+        if (burger) { burger.setAttribute('aria-expanded', 'true'); burger.setAttribute('aria-label', 'Cerrar menú'); }
     }
 }
 
@@ -44,6 +67,7 @@ function toggleCharactersDrawer(headerElement) {
     if (drawer) {
         headerElement.classList.toggle('active');
         drawer.classList.toggle('active');
+        headerElement.setAttribute('aria-expanded', headerElement.classList.contains('active'));
     }
 }
 
@@ -69,11 +93,11 @@ function resetHome() {
 
 function parseMentions(text) {
     if (!text) return "";
-    return text.replace(/@[a-zA-Z0-9_]+/g, (match) => {
+    return escapeHTML(text).replace(/@[a-zA-Z0-9_]+/g, (match) => {
         const searchKey = match.toLowerCase();
         const key = Object.keys(mentionLinks).find(k => k.toLowerCase() === searchKey);
         const link = key ? mentionLinks[key] : null;
-        if (link) return `<a href="${link}" target="_blank" class="mention-link">${match}</a>`;
+        if (link) return `<a href="${escapeHTML(link)}" target="_blank" rel="noopener" class="mention-link">${match}</a>`;
         return match;
     });
 }
@@ -178,10 +202,11 @@ function updateMediaDisplay(item, targetIdx = 0) {
             slide.innerHTML = `<video controls autoplay loop src="${url}"></video>`;
         } else {
             const img = document.createElement('img');
-            img.src = url;
+            img.src = encodePath(rootPath(url));
+            img.decoding = 'async';
             const personTag = item.tags ? item.tags.find(t => t.startsWith('$')) : null;
             const name = personTag ? personTag.replace('$', '') : 'Personaje';
-            img.alt = `${name} - Dibujo por Gatosauriocrack: ${descList[0] || ''}`;
+            img.alt = `${name} - Dibujo por Bikot: ${descList[0] || ''}`;
             img.onload = () => img.classList.add('img-loaded');
             if (img.complete) img.classList.add('img-loaded');
             img.addEventListener('click', (e) => {
@@ -274,7 +299,16 @@ function shareCurrentMedia() {
     const activeMedia = activeSlide ? activeSlide.querySelector('img, video') : null;
     const toast = document.getElementById('shareToast');
     const toastImg = document.getElementById('toastImg');
-    navigator.clipboard.writeText(url).then(() => {
+    const copy = (navigator.clipboard && navigator.clipboard.writeText)
+        ? navigator.clipboard.writeText(url)
+        : Promise.reject(new Error('Clipboard no disponible'));
+    copy.catch(() => {
+        const el = document.createElement('textarea');
+        el.value = url;
+        document.body.appendChild(el);
+        el.select();
+        try { document.execCommand('copy'); } finally { document.body.removeChild(el); }
+    }).then(() => {
         if (toast && toastImg && activeMedia && activeMedia.tagName === 'IMG') {
             toastImg.src = activeMedia.src;
             toastImg.style.display = 'block';
@@ -289,47 +323,69 @@ function shareCurrentMedia() {
 }
 
 function renderContentCard(item, index = 0) {
-    const card = document.createElement('div');
+    /* <a> real: se puede abrir en pestaña nueva, es navegable con teclado y rastreable */
+    const card = document.createElement('a');
     card.className = 'content-card';
-    
-    const globalIndex = allContentData.findIndex(d => d.fileURL[0] === item.fileURL[0]);
-    const numeroPublicacion = allContentData.length - globalIndex;
-    const targetUrl = `posts/publicacion_${numeroPublicacion}.html`;
+    card.href = item._postUrl;
+
+    const personTag = item.tags ? item.tags.find(t => t.startsWith('$')) : null;
+    const name = personTag ? personTag.replace('$', '') : 'Personaje';
+    card.setAttribute('aria-label', `${name} - ver publicación`);
 
     const firstURL = item.fileURL[0];
-    const isVideo = firstURL.match(/\.(mp4|webm|mov)$/i);
-    
-    if (isVideo) {
-        card.innerHTML = `<div class="card-media loaded" style="display:flex; justify-content:center; align-items:center; height:100%;"><i class="fas fa-play-circle" style="color:white; font-size:2.5rem;"></i></div>`;
-    } else {
-        const img = document.createElement('img');
-        img.className = 'card-media';
-        img.src = firstURL.startsWith("../") ? firstURL.replace("../", "") : firstURL;
-        img.decoding = 'async';
-        
-        if (index < 8) {
-            img.loading = 'eager';
-            img.fetchPriority = 'high';
-        } else {
-            img.loading = 'lazy';
-            img.fetchPriority = 'low';
-        }
+    const isVideo = /\.(mp4|webm|mov)$/i.test(firstURL);
 
-        const personTag = item.tags ? item.tags.find(t => t.startsWith('$')) : null;
-        const name = personTag ? personTag.replace('$', '') : 'Personaje';
-        img.alt = `${name} - Galería Gatosauriocrack`;
-        img.onload = () => img.classList.add('loaded');
-        if (img.complete) img.classList.add('loaded');
-        card.appendChild(img);
+    const img = document.createElement('img');
+    img.className = 'card-media';
+    img.decoding = 'async';
+    /* Las tarjetas son cuadradas (aspect-ratio en CSS), así que no hay saltos de diseño */
+    img.alt = `${name} - Galería Bikot`;
+
+    /* Solo las primeras visibles se cargan ya; el resto, al acercarse al viewport */
+    if (index < 6) {
+        img.loading = 'eager';
+        if (index < 3) img.fetchPriority = 'high';
+    } else {
+        img.loading = 'lazy';
     }
-    
+
+    const original = encodePath(rootPath(firstURL));
+    img.onerror = () => {
+        img.onerror = null;
+        if (isVideo) {
+            /* Sin miniatura todavía -> el propio navegador muestra un fotograma del video */
+            const vid = document.createElement('video');
+            vid.className = 'card-media loaded';
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.preload = 'metadata';
+            vid.setAttribute('aria-hidden', 'true');
+            vid.src = original + '#t=0.5';
+            img.replaceWith(vid);
+        } else {
+            img.src = original;           // sin miniatura todavía -> imagen original
+        }
+    };
+    img.onload = () => img.classList.add('loaded');
+    img.src = encodePath(thumbPath(firstURL));
+    if (img.complete && img.naturalWidth) img.classList.add('loaded');
+    card.appendChild(img);
+
+    if (isVideo) {
+        const badge = document.createElement('span');
+        badge.className = 'card-video-badge';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.innerHTML = '<i class="fas fa-play-circle"></i>';
+        card.appendChild(badge);
+    }
+
     card.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
         addRipple(card, e);
-        setTimeout(() => {
-            window.location.href = targetUrl;
-        }, 120);
+        setTimeout(() => { window.location.href = item._postUrl; }, 120);
     });
-    
+
     return card;
 }
 
@@ -356,44 +412,62 @@ function showSkeletons() {
 async function loadContent() {
     showSkeletons();
     try {
-        const linksRes = await fetch(LINKS_SOURCE);
-        mentionLinks = await linksRes.json();
-        const response = await fetch(DATA_SOURCE);
+        const [linksRes, response] = await Promise.all([
+            fetch(LINKS_SOURCE).catch(() => null),   // las menciones son opcionales
+            fetch(DATA_SOURCE)
+        ]);
+        if (linksRes && linksRes.ok) { try { mentionLinks = await linksRes.json(); } catch (e) {} }
+        if (!response.ok) throw new Error('HTTP ' + response.status);
         const rawData = await response.json();
-        allContentData = rawData.filter(item => item && item.fileURL).map(item => ({
+        const valid = rawData.filter(item => item && item.fileURL);
+        allContentData = valid.map((item, i) => ({
             ...item,
             fileURL: Array.isArray(item.fileURL) ? item.fileURL : [item.fileURL],
-            description: Array.isArray(item.description) ? item.description : [item.description],
-            timestamp: Array.isArray(item.timestamp) ? item.timestamp : [item.timestamp]
+            description: Array.isArray(item.description) ? item.description : [item.description || ''],
+            timestamp: Array.isArray(item.timestamp) ? item.timestamp : [item.timestamp],
+            /* misma numeración que newfile.py: el más reciente tiene el número más alto */
+            _postUrl: `posts/publicacion_${valid.length - i}.html`
         }));
         renderGallery(allContentData);
         procesarUrlCompartida();
-        if (loadingOverlay) {
-            loadingOverlay.style.opacity = '0';
-            setTimeout(() => { loadingOverlay.style.display = 'none'; }, 500);
-        }
+        procesarBusquedaUrl();
     } catch (error) {
-        if (contentGallery) contentGallery.innerHTML = '<p style="color:red; text-align:center; width:100%;">Error de carga.</p>';
+        console.error('Error de carga:', error);
+        if (contentGallery) contentGallery.innerHTML = '<p class="gallery-message error">No se pudo cargar la galería. Recarga la página.</p>';
+    } finally {
+        hideLoading();
     }
+}
+
+function hideLoading() {
+    if (!loadingOverlay) return;
+    loadingOverlay.style.opacity = '0';
+    setTimeout(() => { loadingOverlay.style.display = 'none'; }, 500);
+}
+
+/* Soporta ?search=meli (los tags de cada publicación enlazan aquí) */
+function procesarBusquedaUrl() {
+    const q = new URLSearchParams(window.location.search).get('search');
+    if (q && searchInput) { searchInput.value = q; filterContent(); }
 }
 
 function renderGallery(data) {
     if (!contentGallery) return;
-    const showNSFW = localStorage.getItem('showNSFW') === 'true';
+    const showNSFW = store.get('showNSFW') === 'true';
     const newFilteredData = data.filter(item => {
         const isNSFW = item.tags && item.tags.includes('+18');
         return !isNSFW || showNSFW;
     });
 
-    if (JSON.stringify(currentFilteredData) === JSON.stringify(newFilteredData) && contentGallery.children.length > 0) {
-        return;
-    }
+    const sameList = currentFilteredData.length === newFilteredData.length &&
+        newFilteredData.every((it, i) => it === currentFilteredData[i]);
+    if (sameList && contentGallery.querySelector('.content-card:not(.skeleton)')) return;
 
     currentFilteredData = newFilteredData;
     contentGallery.innerHTML = '';
 
     if (currentFilteredData.length === 0) {
-        contentGallery.innerHTML = '<p style="text-align:center; width:100%; color:#888;">No hay resultados.</p>';
+        contentGallery.innerHTML = '<p class="gallery-message">No hay resultados.</p>';
         return;
     }
     
@@ -427,7 +501,7 @@ function filterByTag(tag) {
 
 function toggleAnimationSetting() {
     const checkBox = document.getElementById('skipAnimCheck');
-    if (checkBox) localStorage.setItem('skipIntro', checkBox.checked);
+    if (checkBox) store.set('skipIntro', checkBox.checked);
 }
 
 function toggleNSFWSetting(checkbox) {
@@ -436,7 +510,7 @@ function toggleNSFWSetting(checkbox) {
         if (modal) modal.style.display = 'flex';
         checkbox.checked = false;
     } else {
-        localStorage.setItem('showNSFW', 'false');
+        store.set('showNSFW', 'false');
         renderGallery(allContentData);
     }
 }
@@ -444,7 +518,7 @@ function toggleNSFWSetting(checkbox) {
 function confirmNSFW(isAdult) {
     const modal = document.getElementById('nsfw-auth-modal');
     const nsfwCheck = document.getElementById('showNSFWCheck');
-    localStorage.setItem('showNSFW', isAdult ? 'true' : 'false');
+    store.set('showNSFW', isAdult ? 'true' : 'false');
     if (nsfwCheck) nsfwCheck.checked = isAdult;
     renderGallery(allContentData);
     if (modal) modal.style.display = 'none';
@@ -466,16 +540,16 @@ function startApp() {
         }
     });
     const intro = document.getElementById('intro-iframe');
-    const shouldSkip = localStorage.getItem('skipIntro') === 'true';
+    const shouldSkip = store.get('skipIntro') === 'true';
     const skipAnimCheck = document.getElementById('skipAnimCheck');
     const nsfwCheck = document.getElementById('showNSFWCheck');
-    const shouldShowNSFW = localStorage.getItem('showNSFW') === 'true';
+    const shouldShowNSFW = store.get('showNSFW') === 'true';
     if (skipAnimCheck) skipAnimCheck.checked = shouldSkip;
     if (nsfwCheck) nsfwCheck.checked = shouldShowNSFW;
-    if (shouldSkip && intro) {
-        intro.remove();
+    if (shouldSkip || !intro) {
+        if (intro) intro.remove();
         document.body.classList.remove('no-scroll');
-    } else if (intro) {
+    } else {
         setTimeout(() => {
             intro.style.opacity = '0';
             document.body.classList.remove('no-scroll');
@@ -485,8 +559,10 @@ function startApp() {
     const params = new URLSearchParams(window.location.search);
     if (!params.get('img')) {
         showScreen('home-screen', false);
-        const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
-        window.history.replaceState({ screen: 'home' }, '', cleanUrl);
+        if (!params.get('search')) {
+            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+            window.history.replaceState({ screen: 'home' }, '', cleanUrl);
+        }
     }
 }
 

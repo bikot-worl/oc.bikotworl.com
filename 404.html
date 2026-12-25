@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 - Página no encontrada</title>
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/OC-192.png">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         body, html {
             margin: 0;
@@ -14,7 +15,7 @@
             width: 100%;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            overflow-x: hidden;
             background-color: #000000;
             user-select: none;
             -webkit-user-select: none;
@@ -29,9 +30,10 @@
             justify-content: center;
             position: relative;
             width: 100%;
-            height: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
             box-sizing: border-box;
-            padding-bottom: 80px;
+            padding: 20px 0 90px;
         }
 
         img {
@@ -40,11 +42,14 @@
             object-fit: contain;
             display: block;
             margin: auto;
+            height: auto;
+            aspect-ratio: 3224 / 1440;   /* reserva el espacio antes de que cargue */
         }
 
         .btn-regreso {
             position: absolute;
             bottom: 30px;
+            padding: 8px 12px;
             color: #EA7900; 
             text-decoration: none; 
             font-family: Arial, sans-serif; 
@@ -65,7 +70,7 @@
 <body>
 
     <div class="main-content">
-        <img id="random-img" src="" alt="404" width="500" height="500">
+        <img id="random-img" alt="Error 404: página no encontrada" width="3224" height="1440" decoding="async" fetchpriority="high">
         
         <a href="https://bikotworl.com" class="btn-regreso">
             <i class="fas fa-arrow-left"></i>regresa a la Página Principal
@@ -73,7 +78,7 @@
     </div>
 
     <script>
-        const totalFotos = 7;
+        const totalFotos = 5;   // assets/404/1.webp ... 5.webp (antes eran 7 y 6.webp/7.webp no existen)
         const numeroAleatorio = Math.floor(Math.random() * totalFotos) + 1;
         
         const urlImagen = `/assets/404/${numeroAleatorio}.webp`;

@@ -7,9 +7,10 @@
     <meta name="copyright" content="Gatosauriocrack 2026">
     <meta name="description" content="Perfil oficial de los personajes originales de Gatosauriocrack.">
     <title>Personajes-OC | Gatosauriocrack</title>
-    <link rel="icon" type="image/png" href="https://oc.gatosauriocrackworl.com/OC.png">
-    <link rel="apple-touch-icon" href="OC.png">
-    <meta property="og:image" content="https://oc.gatosauriocrackworl.com/OC.png">
+    <meta name="theme-color" content="#EA7900">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/OC-192.png">
+    <link rel="apple-touch-icon" href="assets/OC-192.png">
+    <meta property="og:image" content="https://oc.bikotworl.com/assets/OC.png">
     <meta property="og:title" content="Perfil de Personajes">
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -25,11 +26,10 @@
         html { scroll-behavior: smooth; }
         @font-face {
             font-family: 'FontAwesome-Gatosauriocrack';
-            src:  url('fonts/FontAwesome-Gatosauriocrack.eot?ye7esj');
-            src:  url('fonts/FontAwesome-Gatosauriocrack.eot?ye7esj#iefix') format('embedded-opentype'),
-                url('fonts/FontAwesome-Gatosauriocrack.ttf?ye7esj') format('truetype'),
-                url('fonts/FontAwesome-Gatosauriocrack.woff?ye7esj') format('woff'),
-                url('fonts/FontAwesome-Gatosauriocrack.svg?ye7esj#FontAwesome-Gatosauriocrack') format('svg');
+            src:  url('assets/fonts/FontAwesome-Gatosauriocrack.eot?ye7esj');
+            src:  url('assets/fonts/FontAwesome-Gatosauriocrack.eot?ye7esj#iefix') format('embedded-opentype'),
+                url('assets/fonts/FontAwesome-Gatosauriocrack.ttf?ye7esj') format('truetype'),
+                url('assets/fonts/FontAwesome-Gatosauriocrack.woff?ye7esj') format('woff');
             font-weight: normal; font-style: normal; font-display: block;
         }
         [class^="icon-"], [class*=" icon-"] {
@@ -90,7 +90,14 @@
 </head>
 <body>
 
-    <iframe src="Animación/index.html" id="intro-iframe"></iframe>
+    <iframe data-src="Animación/index.html" id="intro-iframe" title="Animación de entrada" aria-hidden="true" tabindex="-1"></iframe>
+    <script>
+        (function () {
+            var f = document.getElementById('intro-iframe'), skip = false;
+            try { skip = localStorage.getItem('skipIntro') === 'true'; } catch (e) {}
+            if (skip) f.remove(); else f.src = f.getAttribute('data-src');
+        })();
+    </script>
 
     <div id="overlay" class="overlay" onclick="closeNav()"></div>
     <div id="scrollTop" onclick="window.scrollTo(0,0)"><i class="fas fa-arrow-up"></i></div>
@@ -111,55 +118,57 @@
     </div>
 
     <section class="character-section" id="section-meli">
-        <nav class="character-nav"><button class="menu-btn" onclick="openNav()"><i class="icon-Rayas"></i></button><i class="icon-Meli"></i></nav>
+        <nav class="character-nav"><button class="menu-btn" onclick="openNav()" aria-label="Abrir menú"><i class="icon-Rayas"></i></button><i class="icon-Meli"></i></nav>
         <div class="main-wrapper"><h2>Dibujando...</h2></div>
     </section>
     
     <section class="character-section" id="section-ambar">
-        <nav class="character-nav"><button class="menu-btn" onclick="openNav()"><i class="icon-Rayas"></i></button><i class="icon-Ambar"></i></nav>
+        <nav class="character-nav"><button class="menu-btn" onclick="openNav()" aria-label="Abrir menú"><i class="icon-Rayas"></i></button><i class="icon-Ambar"></i></nav>
         <div class="main-wrapper"><h2>Dibujando...</h2></div>
     </section>
     
     <section class="character-section" id="section-melody">
-        <nav class="character-nav"><button class="menu-btn" onclick="openNav()"><i class="icon-Rayas"></i></button><i class="icon-Melody"></i></nav>
+        <nav class="character-nav"><button class="menu-btn" onclick="openNav()" aria-label="Abrir menú"><i class="icon-Rayas"></i></button><i class="icon-Melody"></i></nav>
         <div class="main-wrapper"><h2>Dibujando...</h2></div>
     </section>
     
     <section class="character-section" id="section-melissa">
-        <nav class="character-nav"><button class="menu-btn" onclick="openNav()"><i class="icon-Rayas"></i></button><i class="icon-Melissa"></i></nav>
+        <nav class="character-nav"><button class="menu-btn" onclick="openNav()" aria-label="Abrir menú"><i class="icon-Rayas"></i></button><i class="icon-Melissa"></i></nav>
         <div class="main-wrapper"><h2>Dibujando...</h2></div>
     </section>
     
     <section class="character-section" id="section-nelle">
-        <nav class="character-nav"><button class="menu-btn" onclick="openNav()"><i class="icon-Rayas"></i></button><i class="icon-Nelle"></i></nav>
+        <nav class="character-nav"><button class="menu-btn" onclick="openNav()" aria-label="Abrir menú"><i class="icon-Rayas"></i></button><i class="icon-Nelle"></i></nav>
         <div class="main-wrapper"><h2>Dibujando...</h2></div>
     </section>
     
     <section class="character-section" id="section-lixie">
-        <nav class="character-nav"><button class="menu-btn" onclick="openNav()"><i class="icon-Rayas"></i></button><i class="fas fa-star"> Lixie</i></nav>
+        <nav class="character-nav"><button class="menu-btn" onclick="openNav()" aria-label="Abrir menú"><i class="icon-Rayas"></i></button><i class="fas fa-star"> Lixie</i></nav>
         <div class="main-wrapper"><h2>Dibujando...</h2></div>
     </section>
     <section class="character-section" id="section-astrea">
-        <nav class="character-nav"><button class="menu-btn" onclick="openNav()"><i class="icon-Rayas"></i></button><i class="fas fa-star"> Astrea kot</i></nav>
+        <nav class="character-nav"><button class="menu-btn" onclick="openNav()" aria-label="Abrir menú"><i class="icon-Rayas"></i></button><i class="fas fa-star"> Astrea kot</i></nav>
         <div class="main-wrapper"><h2>Dibujando...</h2></div>
     </section>
     
     <section class="character-section" id="section-gw">
-        <nav class="character-nav"><button class="menu-btn" onclick="openNav()"><i class="icon-Rayas"></i></button><i class="fas fa-star"> GW</i></nav>
+        <nav class="character-nav"><button class="menu-btn" onclick="openNav()" aria-label="Abrir menú"><i class="icon-Rayas"></i></button><i class="fas fa-star"> GW</i></nav>
         <div class="main-wrapper">
              <div class="block-separator">
-                <img src="Imagenes/GW/gw_ReferenceSheet.png" class="main-img" alt="GW">
+                <img src="Imagenes/GW/gw_ReferenceSheet.png" class="main-img" alt="GW" loading="lazy" decoding="async">
              </div>
              <div class="block-separator">
-                <img src="Imagenes/GW/gw_ReferenceSheetNude.png" class="main-img" alt="GW Nude">
+                <img src="Imagenes/GW/gw_ReferenceSheetNude.png" class="main-img" alt="GW Nude" loading="lazy" decoding="async">
+             </div>
         </div>
     </section>
     
     <section class="character-section" id="section-mizzy">
-        <nav class="character-nav"><button class="menu-btn" onclick="openNav()"><i class="icon-Rayas"></i></button><i class="fas fa-star"> Mizzy</i></nav>
+        <nav class="character-nav"><button class="menu-btn" onclick="openNav()" aria-label="Abrir menú"><i class="icon-Rayas"></i></button><i class="fas fa-star"> Mizzy</i></nav>
         <div class="main-wrapper">
         	<div class="block-separator">
-                <img src="Imagenes/Mizzy/Mizzy_ReferenceSheetNude.png" class="main-img" alt="Mizzy">
+                <img src="Imagenes/Mizzy/Mizzy_ReferenceSheetNude.png" class="main-img" alt="Mizzy" loading="lazy" decoding="async">
+            </div>
         </div>
     </section>
 
@@ -171,6 +180,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const intro = document.getElementById('intro-iframe');
+            if (!intro) return;
             setTimeout(() => {
                 if (intro) {
                     intro.style.opacity = '0';
@@ -201,6 +211,7 @@
             }
         };
         document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
     </script>
 </body>
 </html>

@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
 
+# Carpetas internas que no deben aparecer en el reporte público (antes se listaba todo .git/)
+IGNORAR = {'.git', 'node_modules', '__pycache__'}
+
 def obtener_tamano_formateado(tamano_bytes):
     """Convierte bytes a un formato legible (B, KB, MB, GB)."""
     for unidad in ['B', 'KB', 'MB', 'GB', 'TB']:
@@ -16,6 +19,8 @@ def obtener_tamano_directorio(ruta_dir):
     try:
         for entrada in os.scandir(ruta_dir):
             try:
+                if entrada.name in IGNORAR:
+                    continue
                 if entrada.is_file(follow_symlinks=False):
                     total += entrada.stat().st_size
                 elif entrada.is_dir(follow_symlinks=False):
@@ -38,7 +43,7 @@ def generar_lineas_arbol(ruta_carpeta, prefijo=""):
         return [f"La ruta '{ruta_carpeta}' no existe."]
 
     try:
-        elementos = sorted(list(ruta.iterdir()), key=lambda x: (not x.is_dir(), x.name.lower()))
+        elementos = sorted([e for e in ruta.iterdir() if e.name not in IGNORAR], key=lambda x: (not x.is_dir(), x.name.lower()))
     except PermissionError:
         return [f"{prefijo}[Acceso Denegado]"]
 
