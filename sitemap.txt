@@ -1,6 +1,6 @@
 ============================================================
 ESTRUCTURA DE DIRECTORIO: /home/runner/work/oc.bikotworl.com/oc.bikotworl.com
-Tamaño Total: 306.2 MB
+Tamaño Total: 307.0 MB
 ============================================================
 
 ├── .github/ [13.4 KB]
@@ -45,7 +45,7 @@ Tamaño Total: 306.2 MB
 │   │   └── plantilla.html [38.1 KB]
 │   ├── dibujos.json [28.7 KB]
 │   └── pendientes.json [2.0 B]
-├── gallery/ [293.3 MB]
+├── gallery/ [294.1 MB]
 │   ├── Ambar/ [14.4 MB]
 │   │   ├── 1 [1.0 B]
 │   │   ├── Ambar_nude.png [1.1 MB]
@@ -139,8 +139,9 @@ Tamaño Total: 306.2 MB
 │   │   ├── IMG_20260429_091305 (1).jpg [1.4 MB]
 │   │   ├── IMG_20260429_091308 (1).jpg [1.0 MB]
 │   │   └── IMG_20260429_091717 (1).jpg [1010.7 KB]
-│   ├── Lixie/ [4.3 MB]
+│   ├── Lixie/ [5.1 MB]
 │   │   ├── 1 [1.0 B]
+│   │   ├── 110 sin título_20261220050313.png [787.3 KB]
 │   │   ├── 43 sin título_20260701211802.png [2.0 MB]
 │   │   ├── 96 sin título_20260925182925.png [1.1 MB]
 │   │   └── Lixie ft.png [1.1 MB]
@@ -419,7 +420,8 @@ Tamaño Total: 306.2 MB
 │   │   ├── IMG_20260429_091305 (1).jpg.webp [53.7 KB]
 │   │   ├── IMG_20260429_091308 (1).jpg.webp [39.5 KB]
 │   │   └── IMG_20260429_091717 (1).jpg.webp [28.9 KB]
-│   ├── Lixie/ [137.5 KB]
+│   ├── Lixie/ [178.1 KB]
+│   │   ├── 110 sin título_20261220050313.png.webp [40.6 KB]
 │   │   ├── 43 sin título_20260701211802.png.webp [20.1 KB]
 │   │   ├── 96 sin título_20260925182925.png.webp [61.3 KB]
 │   │   └── Lixie ft.png.webp [56.1 KB]
@@ -522,5 +524,5 @@ Tamaño Total: 306.2 MB
 ├── ReferenceSheets.html [13.5 KB]
 ├── script.js [24.4 KB]
 ├── sitemap.py [3.9 KB]
-├── sitemap.txt [16.3 KB]
+├── sitemap.txt [26.3 KB]
 └── style.css [24.8 KB]
