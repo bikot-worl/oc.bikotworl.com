@@ -73,5 +73,20 @@
       "2026-12-25T09:14:25.185928Z"
     ],
     "status": "waiting"
+  },
+  {
+    "fileURL": [
+      "../gallery/Nyx/2026-12-04-231557884.mp4"
+    ],
+    "description": [
+      "Nueva imagen detectada"
+    ],
+    "tags": [
+      "%Bikot%"
+    ],
+    "timestamp": [
+      "2026-12-25T09:15:09.378316Z"
+    ],
+    "status": "waiting"
   }
 ]
