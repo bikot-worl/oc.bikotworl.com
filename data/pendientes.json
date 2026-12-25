@@ -13,5 +13,50 @@
       "2026-11-16T04:40:19.403214Z"
     ],
     "status": "waiting"
+  },
+  {
+    "fileURL": [
+      "../gallery/Meli/128 sin título_20261215163209.png"
+    ],
+    "description": [
+      "Nueva imagen detectada"
+    ],
+    "tags": [
+      "%Bikot%"
+    ],
+    "timestamp": [
+      "2026-12-25T09:13:34.569354Z"
+    ],
+    "status": "waiting"
+  },
+  {
+    "fileURL": [
+      "../gallery/Meli/128 sin título_20261216223657.png"
+    ],
+    "description": [
+      "Nueva imagen detectada"
+    ],
+    "tags": [
+      "%Bikot%"
+    ],
+    "timestamp": [
+      "2026-12-25T09:13:34.569378Z"
+    ],
+    "status": "waiting"
+  },
+  {
+    "fileURL": [
+      "../gallery/Meli/128 sin título_20261216222226.png"
+    ],
+    "description": [
+      "Nueva imagen detectada"
+    ],
+    "tags": [
+      "%Bikot%"
+    ],
+    "timestamp": [
+      "2026-12-25T09:13:34.569391Z"
+    ],
+    "status": "waiting"
   }
 ]
