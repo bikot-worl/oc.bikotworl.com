@@ -58,5 +58,20 @@
       "2026-12-25T09:13:34.569391Z"
     ],
     "status": "waiting"
+  },
+  {
+    "fileURL": [
+      "../gallery/Espacios_Liminales/weidcore.mp4"
+    ],
+    "description": [
+      "Nueva imagen detectada"
+    ],
+    "tags": [
+      "%Bikot%"
+    ],
+    "timestamp": [
+      "2026-12-25T09:14:25.185928Z"
+    ],
+    "status": "waiting"
   }
 ]
