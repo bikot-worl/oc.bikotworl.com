@@ -4,6 +4,11 @@ on:
   push:
     paths:
       - 'gallery/**'
+  workflow_dispatch:
+
+concurrency:
+  group: actualizar-dibujos-queue
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -18,7 +23,7 @@ jobs:
           fetch-depth: 0
 
       - name: Configurar Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.10'
 
@@ -58,7 +63,7 @@ jobs:
           if os.path.exists(folder):
               for r, d, files in os.walk(folder):
                   for f in files:
-                      if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp', '.mp4', '.webm')):
+                      if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp', '.mp4', '.webm', '.mov')):
                           p = '../' + os.path.join(r, f).replace(os.sep, '/')
                           if p not in ext:
                               new.append({
@@ -75,13 +80,23 @@ jobs:
                   json.dump(pen, f, indent=2, ensure_ascii=False)
           "
 
+      - name: Instalar FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Generar miniaturas
+        run: |
+          pip install pillow
+          python make_thumbs.py
+
       - name: Guardar en GitHub
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add data/pendientes.json
+          if [ -d thumbs ]; then git add thumbs/; fi
           if ! git diff --cached --quiet; then
-            git commit -m "Bot: Nuevas imágenes detectadas"
+            git commit -m "Bot: Nuevas imágenes detectadas y miniaturas"
+            git pull --rebase origin main
             git push
           else
             echo "No hay cambios"
