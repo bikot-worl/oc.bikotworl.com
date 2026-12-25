@@ -1,0 +1,119 @@
+name: Actualizar Todo
+
+# Ejecución 100 % manual: GitHub → Actions → "Actualizar Todo" → Run workflow
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: actualizar-dibujos-queue
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Instalar FFmpeg y Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install pillow
+
+      # 1) Detecta archivos nuevos en gallery/ y los agrega a data/pendientes.json
+      - name: Detectar archivos nuevos en gallery
+        run: |
+          python - <<'PY'
+          import os, json, datetime
+
+          def leer(n):
+              if os.path.exists(n):
+                  try:
+                      with open(n, 'r', encoding='utf-8') as f:
+                          data = json.load(f)
+                          return data if isinstance(data, list) else []
+                  except Exception:
+                      return []
+              return []
+
+          def obtener_urls(lista):
+              urls = set()
+              for item in lista:
+                  if not isinstance(item, dict):
+                      continue
+                  furl = item.get('fileURL', [])
+                  if isinstance(furl, list):
+                      for u in furl:
+                          if isinstance(u, str):
+                              urls.add(u.strip())
+                  elif isinstance(furl, str):
+                      urls.add(furl.strip())
+              return urls
+
+          gal = leer('data/dibujos.json')
+          pen = leer('data/pendientes.json')
+          excluidas = leer('data/config/No.json')
+
+          ext = obtener_urls(gal) | obtener_urls(pen) | obtener_urls(excluidas)
+          nuevos = []
+
+          if os.path.exists('gallery'):
+              for r, d, files in os.walk('gallery'):
+                  for f in sorted(files):
+                      if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp', '.mp4', '.webm', '.mov')):
+                          p = '../' + os.path.join(r, f).replace(os.sep, '/')
+                          if p not in ext:
+                              nuevos.append({
+                                  'fileURL': [p],
+                                  'description': ['Nueva imagen detectada'],
+                                  'tags': ['%Bikot%'],
+                                  'timestamp': [datetime.datetime.now().isoformat() + 'Z'],
+                                  'status': 'waiting'
+                              })
+
+          if nuevos:
+              pen.extend(nuevos)
+              with open('data/pendientes.json', 'w', encoding='utf-8') as f:
+                  json.dump(pen, f, indent=2, ensure_ascii=False)
+          print(f'Archivos nuevos detectados: {len(nuevos)}')
+          PY
+
+      # 2) Miniaturas de imágenes y de videos (thumbs/)
+      - name: Generar miniaturas
+        run: python make_thumbs.py
+
+      # 3) Páginas de cada publicación (posts/) a partir de data/dibujos.json
+      - name: Generar páginas de posts
+        run: python newfile.py
+
+      # 4) Reporte de estructura del repositorio (sitemap.txt)
+      - name: Generar sitemap.txt
+        run: python sitemap.py
+
+      # 5) Un solo commit con todo
+      - name: Guardar en GitHub
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/pendientes.json sitemap.txt
+          if [ -d thumbs ]; then git add thumbs/; fi
+          if [ -d posts ]; then git add -A posts/; fi
+          if git diff --cached --quiet; then
+            echo "No hay cambios"
+          else
+            git commit -m "bot: Actualización completa (pendientes, miniaturas, posts y sitemap)"
+            git pull --rebase origin main
+            git push origin main
+          fi
